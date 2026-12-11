@@ -1,0 +1,45 @@
+spring:
+  application:
+    name: news-sm-aggregator
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/news}
+    username: ${DB_USER:news}
+    password: ${DB_PASSWORD:news_dev}
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: update   # для продакшену: validate + Flyway
+  data:
+    mongodb:
+      uri: ${MONGO_URI:mongodb://localhost:27017/news}
+      auto-index-creation: true
+  mail:
+    host: ${MAIL_HOST:smtp.gmail.com}
+    port: ${MAIL_PORT:587}
+    username: ${MAIL_USERNAME:}
+    password: ${MAIL_PASSWORD:}
+    properties:
+      mail.smtp.auth: true
+      mail.smtp.starttls.enable: true
+app:
+  jaccard:
+    threshold: 0.65
+    window: 48h               # вік головних статей-кандидатів
+    fuller-text-ratio: 1.25   # у скільки разів більше шинглів = «суттєво повніший» текст
+  nlp:
+    shingle-size: 2   # слів у шинглі (зазвичай 2 або 3)
+  time-decay:
+    gravity: 1.5                  # G: швидкість затухання, Score ~ 1 / (t + 2)^G
+    cluster-weight: 0.35          # α: вага підтвердження дублікатами, 1 + α·ln(1 + duplicateCount)
+    active-window: 7d             # новини старші за це вікно не перераховуються
+    recalculation-interval: PT15M # пауза між перерахунками (ISO-8601, читається @Scheduled)
+  jwt:
+    secret: ${JWT_SECRET:}
+    expiration: 15m
+    refresh-expiration: 7d
+  mail:
+    mock: ${APP_MAIL_MOCK:true}   # true: OTP пишеться в лог; false: надсилання через SMTP
+  cors:
+    origin: http://localhost:5173
+  otp:
+    expiration: 10m
